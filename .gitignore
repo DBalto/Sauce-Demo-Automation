@@ -1,0 +1,19 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Logs and reports (generated at runtime, not committed)
+target/logs/
+test-output/
+ExtentReports/
+
+# Driver binaries (managed by WebDriverManager at runtime)
+*.exe
+chromedriver
+geckodriver

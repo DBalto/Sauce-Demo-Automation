@@ -1,0 +1,46 @@
+<!--
+    WHY LOGBACK CONFIGURATION?
+    ===========================
+    Without this file, SLF4J logs at DEBUG level to stdout — extremely noisy.
+    This config:
+      - Sets INFO as the default level (reduces noise)
+      - Sets DEBUG for our framework classes (verbose when we need it)
+      - Writes to both console and a rotating log file
+      - Uses a clean pattern that shows time, level, and class
+-->
+<configuration>
+
+    <!-- Console output: clean and readable during local runs -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File output: persists across runs, useful for CI artifact uploads -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>target/logs/automation.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>target/logs/automation.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory> <!-- keep 7 days of logs -->
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Framework classes: DEBUG level for our code only -->
+    <logger name="com.saucedemo" level="DEBUG"/>
+
+    <!-- Selenium internals: INFO to suppress verbose HTTP logging -->
+    <logger name="org.openqa.selenium" level="INFO"/>
+
+    <!-- WebDriverManager: WARN to suppress download progress messages -->
+    <logger name="io.github.bonigarcia" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

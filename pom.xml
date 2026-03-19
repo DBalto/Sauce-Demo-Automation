@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        WHY THIS GROUP/ARTIFACT STRUCTURE?
+        com.saucedemo mirrors a real company package convention.
+        In real projects this would be com.yourcompany.projectname.
+        Keeping it consistent avoids classpath chaos on larger teams.
+    -->
+    <groupId>com.saucedemo</groupId>
+    <artifactId>saucedemo-automation</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>SauceDemo Automation Framework</name>
+    <description>Page Object Model framework for SauceDemo using Selenium + TestNG</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Centralizing versions here means ONE place to upgrade -->
+        <selenium.version>4.18.1</selenium.version>
+        <testng.version>7.9.0</testng.version>
+        <webdrivermanager.version>5.7.0</webdrivermanager.version>
+        <extentreports.version>5.1.1</extentreports.version>
+        <logback.version>1.4.14</logback.version>
+        <slf4j.version>2.0.12</slf4j.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ============================================================
+             SELENIUM WEBDRIVER
+             Selenium 4 is a major improvement: native CDP support,
+             relative locators, and no more DesiredCapabilities mess.
+             Always pin to a specific version — never use LATEST in CI.
+        ============================================================ -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+        </dependency>
+
+        <!-- ============================================================
+             WEBDRIVERMANAGER
+             Without this, every developer must manually download
+             chromedriver and keep it in sync with their browser version.
+             WebDriverManager resolves and downloads the correct driver
+             automatically at runtime — massive time saver.
+        ============================================================ -->
+        <dependency>
+            <groupId>io.github.bonigarcia</groupId>
+            <artifactId>webdrivermanager</artifactId>
+            <version>${webdrivermanager.version}</version>
+        </dependency>
+
+        <!-- ============================================================
+             TESTNG
+             We chose TestNG over JUnit 5 here because:
+             - @DataProvider is cleaner for data-driven tests
+             - testng.xml gives fine-grained suite/group control
+             - Parallel execution config is simpler
+             - Better integration with reporting tools like ExtentReports
+        ============================================================ -->
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================================
+             EXTENTREPORTS
+             Produces beautiful HTML reports with screenshots,
+             test logs, and pass/fail summaries.
+             Far more useful than the default TestNG HTML report
+             when sharing results with stakeholders.
+        ============================================================ -->
+        <dependency>
+            <groupId>com.aventstack</groupId>
+            <artifactId>extentreports</artifactId>
+            <version>${extentreports.version}</version>
+        </dependency>
+
+        <!-- ============================================================
+             LOGGING (SLF4J + Logback)
+             Logging is non-negotiable in a real framework.
+             SLF4J is the facade (API), Logback is the implementation.
+             This lets you swap implementations without changing code.
+        ============================================================ -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ============================================================
+                 MAVEN SUREFIRE PLUGIN
+                 This is what actually runs your tests via 'mvn test'.
+                 We point it at our testng.xml suite file so we control
+                 which tests run, in what groups, and how many threads.
+            ============================================================ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>src/test/resources/testng.xml</suiteXmlFile>
+                    </suiteXmlFiles>
+                    <!-- Pass system properties for CI overrides, e.g.:
+                         mvn test -Dbrowser=firefox -Dheadless=true -->
+                    <systemPropertyVariables>
+                        <browser>${browser}</browser>
+                        <headless>${headless}</headless>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.12.1</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,63 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<!--
+    WHY testng.xml?
+    ================
+    This file is the control panel for your entire test suite.
+    It lets you:
+      - Run specific groups (smoke, regression, e2e)
+      - Set parallel execution (thread-count controls concurrency)
+      - Pass parameters like browser/environment to tests
+      - Include or exclude specific test classes without changing code
+
+    In CI you might have multiple suite files:
+      - testng-smoke.xml   → fast gate check on every PR
+      - testng-full.xml    → nightly full regression run
+      - testng-e2e.xml     → end-to-end tests on staging only
+-->
+<suite name="SauceDemo Automation Suite" verbose="1" parallel="none">
+    <!--
+        thread-count="1" = sequential for now (safe default)
+        parallel="methods" = when you increase thread-count,
+        methods run in parallel across threads.
+        Our ThreadLocal design in BaseTest handles this correctly.
+    -->
+
+    <parameter name="browser" value="chrome"/>
+
+    <!-- ─── SMOKE SUITE ─────────────────────────────────────────────────── -->
+    <!--
+        Smoke tests = fastest subset that verifies core flows.
+        Run these on every commit. Should complete in under 2 minutes.
+    -->
+    <test name="Smoke Tests">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.saucedemo.tests.LoginTest"/>
+            <class name="com.saucedemo.tests.AddToCartTest"/>
+            <class name="com.saucedemo.tests.CheckoutTest"/>
+        </classes>
+    </test>
+
+    <!-- ─── FULL REGRESSION SUITE ───────────────────────────────────────── -->
+    <!--
+        Full regression = everything, run nightly or before releases.
+        Groups filter which @Test methods run.
+    -->
+    <test name="Regression Tests">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.saucedemo.tests.LoginTest"/>
+            <class name="com.saucedemo.tests.AddToCartTest"/>
+        </classes>
+    </test>
+
+</suite>
